@@ -4,6 +4,17 @@ Toutes les versions publiées de ce dépôt respectent la spécification [SemVer
 
 ---
 
+## [0.0.2-SNAPSHOT] - En cours
+
+### Type de release
+Maintenance (invisible pour vous)
+
+### Résumé
+Aucun changement visible dans cette version : mise à jour interne des outils de
+publication de ce dépôt uniquement.
+
+---
+
 ## [0.0.1] - 2026-11-07
 
 ### Type de release
