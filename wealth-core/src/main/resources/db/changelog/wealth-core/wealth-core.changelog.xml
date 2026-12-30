@@ -96,4 +96,59 @@
         <addForeignKeyConstraint baseColumnNames="placement_id" baseTableName="wealth_placement_history" constraintName="fkjxcp9yakpgevlaqllkt8cqju3" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="wealth_placement" validate="true"/>
     </changeSet>
 
+    <changeSet author="epic-08" id="wealth-core-6-workspace-columns">
+        <addColumn tableName="wealth_category">
+            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <addColumn tableName="wealth_placement">
+            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <addColumn tableName="wealth_placement_history">
+            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <addColumn tableName="wealth_real_estate">
+            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet author="epic-08" id="wealth-core-7-workspace-rls-pg" dbms="postgresql">
+        <sql splitStatements="false">
+            ALTER TABLE wealth_category ENABLE ROW LEVEL SECURITY;
+            ALTER TABLE wealth_category FORCE ROW LEVEL SECURITY;
+            DROP POLICY IF EXISTS workspace_isolation_wealth_category ON wealth_category;
+            CREATE POLICY workspace_isolation_wealth_category ON wealth_category
+                USING (workspace_id = NULLIF(current_setting('app.workspace_id', true), '')::uuid)
+                WITH CHECK (workspace_id = NULLIF(current_setting('app.workspace_id', true), '')::uuid);
+
+            ALTER TABLE wealth_placement ENABLE ROW LEVEL SECURITY;
+            ALTER TABLE wealth_placement FORCE ROW LEVEL SECURITY;
+            DROP POLICY IF EXISTS workspace_isolation_wealth_placement ON wealth_placement;
+            CREATE POLICY workspace_isolation_wealth_placement ON wealth_placement
+                USING (workspace_id = NULLIF(current_setting('app.workspace_id', true), '')::uuid)
+                WITH CHECK (workspace_id = NULLIF(current_setting('app.workspace_id', true), '')::uuid);
+
+            ALTER TABLE wealth_placement_history ENABLE ROW LEVEL SECURITY;
+            ALTER TABLE wealth_placement_history FORCE ROW LEVEL SECURITY;
+            DROP POLICY IF EXISTS workspace_isolation_wealth_placement_history ON wealth_placement_history;
+            CREATE POLICY workspace_isolation_wealth_placement_history ON wealth_placement_history
+                USING (workspace_id = NULLIF(current_setting('app.workspace_id', true), '')::uuid)
+                WITH CHECK (workspace_id = NULLIF(current_setting('app.workspace_id', true), '')::uuid);
+
+            ALTER TABLE wealth_real_estate ENABLE ROW LEVEL SECURITY;
+            ALTER TABLE wealth_real_estate FORCE ROW LEVEL SECURITY;
+            DROP POLICY IF EXISTS workspace_isolation_wealth_real_estate ON wealth_real_estate;
+            CREATE POLICY workspace_isolation_wealth_real_estate ON wealth_real_estate
+                USING (workspace_id = NULLIF(current_setting('app.workspace_id', true), '')::uuid)
+                WITH CHECK (workspace_id = NULLIF(current_setting('app.workspace_id', true), '')::uuid);
+        </sql>
+    </changeSet>
+
 </databaseChangeLog>

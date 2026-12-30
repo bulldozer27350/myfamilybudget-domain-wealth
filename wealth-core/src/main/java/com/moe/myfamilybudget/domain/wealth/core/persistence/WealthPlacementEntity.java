@@ -15,6 +15,8 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 
+import com.moe.myfamilybudget.infra.jpa.workspace.WorkspaceScopedEntity;
+
 /**
  * Placement / compte du domaine Patrimoine, cible JPA autonome (DB-1050).
  *
@@ -30,7 +32,7 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "wealth_placement")
-public class WealthPlacementEntity {
+public class WealthPlacementEntity extends WorkspaceScopedEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

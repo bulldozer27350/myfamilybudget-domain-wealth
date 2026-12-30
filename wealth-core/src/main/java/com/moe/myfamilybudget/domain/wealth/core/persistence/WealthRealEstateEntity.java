@@ -9,6 +9,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import com.moe.myfamilybudget.infra.jpa.workspace.WorkspaceScopedEntity;
+
 /**
  * Bien immobilier du domaine Patrimoine, cible JPA autonome (DB-1050). Aucune relation vers
  * {@code BudgetDataEntity} ; additive, pas encore utilisee par {@code PatrimoinePersistenceAdapter}
@@ -17,7 +19,7 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "wealth_real_estate")
-public class WealthRealEstateEntity {
+public class WealthRealEstateEntity extends WorkspaceScopedEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
