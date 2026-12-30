@@ -25,6 +25,7 @@ import com.moe.myfamilybudget.domain.wealth.port.PatrimoineList;
 import com.moe.myfamilybudget.domain.wealth.port.PatrimoineReader;
 import com.moe.myfamilybudget.domain.wealth.port.PatrimoineSnapshotWriter;
 import com.moe.myfamilybudget.domain.wealth.port.PatrimoineWriter;
+import com.moe.myfamilybudget.infra.jpa.workspace.WorkspaceContext;
 
 /**
  * Adaptateur JPA du silo Patrimoine (SILO-215, lot B / R-30) : implemente {@link PatrimoineReader},
@@ -63,17 +64,20 @@ public class JpaWealthStore implements PatrimoineReader, PatrimoineWriter, Patri
 
     @Override
     public List<PlacementModel> getPlacements() {
-        return WealthEntityMapper.toPlacementModels(placementRepo.findAllByOrderByPositionAsc());
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        return WealthEntityMapper.toPlacementModels(placementRepo.findAllByWorkspaceIdOrderByPositionAsc(workspaceId));
     }
 
     @Override
     public List<RealEstateModel> getRealEstate() {
-        return WealthEntityMapper.toRealEstateModels(realEstateRepo.findAllByOrderByPositionAsc());
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        return WealthEntityMapper.toRealEstateModels(realEstateRepo.findAllByWorkspaceIdOrderByPositionAsc(workspaceId));
     }
 
     @Override
     public List<AssetCategoryModel> getAssetCategories() {
-        return WealthEntityMapper.toCategoryModels(categoryRepo.findAllByOrderByPositionAsc());
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        return WealthEntityMapper.toCategoryModels(categoryRepo.findAllByWorkspaceIdOrderByPositionAsc(workspaceId));
     }
 
     @Override
@@ -385,26 +389,42 @@ public class JpaWealthStore implements PatrimoineReader, PatrimoineWriter, Patri
     // -------------------------------------------------------------------------
 
     private void rewritePlacements(List<PlacementModel> models) {
-        placementRepo.deleteAll();
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        placementRepo.deleteAllByWorkspaceId(workspaceId);
         placementRepo.flush();
         if (!models.isEmpty()) {
-            placementRepo.saveAll(WealthEntityMapper.toPlacementEntities(models));
+            List<WealthPlacementEntity> entities = WealthEntityMapper.toPlacementEntities(models);
+            for (WealthPlacementEntity entity : entities) {
+                entity.setWorkspaceId(workspaceId);
+                if (entity.getHistory() != null) {
+                    for (WealthPlacementHistoryEntity history : entity.getHistory()) {
+                        history.setWorkspaceId(workspaceId);
+                    }
+                }
+            }
+            placementRepo.saveAll(entities);
         }
     }
 
     private void rewriteRealEstate(List<RealEstateModel> models) {
-        realEstateRepo.deleteAll();
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        realEstateRepo.deleteAllByWorkspaceId(workspaceId);
         realEstateRepo.flush();
         if (!models.isEmpty()) {
-            realEstateRepo.saveAll(WealthEntityMapper.toRealEstateEntities(models));
+            List<WealthRealEstateEntity> entities = WealthEntityMapper.toRealEstateEntities(models);
+            entities.forEach(e -> e.setWorkspaceId(workspaceId));
+            realEstateRepo.saveAll(entities);
         }
     }
 
     private void rewriteCategories(List<AssetCategoryModel> models) {
-        categoryRepo.deleteAll();
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        categoryRepo.deleteAllByWorkspaceId(workspaceId);
         categoryRepo.flush();
         if (!models.isEmpty()) {
-            categoryRepo.saveAll(WealthEntityMapper.toCategoryEntities(models));
+            List<WealthCategoryEntity> entities = WealthEntityMapper.toCategoryEntities(models);
+            entities.forEach(e -> e.setWorkspaceId(workspaceId));
+            categoryRepo.saveAll(entities);
         }
     }
 

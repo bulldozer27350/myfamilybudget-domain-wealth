@@ -12,6 +12,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
+import com.moe.myfamilybudget.infra.jpa.workspace.WorkspaceScopedEntity;
+
 /**
  * Valeur reelle constatee d'un placement a une date donnee (DB-1050). Entite enfant de
  * {@link WealthPlacementEntity}, qui porte la cle etrangere {@code placement_id} (cote proprietaire).
@@ -19,7 +21,7 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "wealth_placement_history")
-public class WealthPlacementHistoryEntity {
+public class WealthPlacementHistoryEntity extends WorkspaceScopedEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
